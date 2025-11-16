@@ -1,53 +1,40 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import Login from './components/Login';
+import Signup from './components/Signup';
+import AdminDashboard from './components/AdminDashboard';
+import UserDashboard from './components/UserDashboard';
+import StoreOwnerDashboard from './components/StoreOwnerDashboard';
+import ChangePassword from './components/ChangePassword';
 
-import PublicLayout from "@/layouts/public-layout";
-import AuthenticationLayout from "@/layouts/auth-layout";
-import ProtectedRoutes from "./layouts/protected-routes";
-import { MainLayout } from "./layouts/main-layout";
+function App() {
+  const { user } = useAuth();
 
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="*" element={<Navigate to="/login" />} />
+      </Routes>
+    );
+  }
 
-import HomePage from "@/routes/home";
-import { SignInPage } from "@/routes/sign-in";
-import { SignUpPage } from "@/routes/sign-up";
-import { Generate } from "./components/generate";
-import { Dashboard } from "./routes/dashboard";
-import { CreateEditPage } from "./routes/create-edit-page";
-import { MockLoadPage } from "./routes/mock-load-page";
-import { MockInterviewPage } from "./routes/mock-interview-page";
-import { Feedback } from "./routes/feedback";
-
-
-const App = () => {
-	return (
-		<Router>
-            <Routes>
-                {/* Public Routes */}
-                <Route element={<PublicLayout />}> 
-                    <Route index element={<HomePage />}/>
-                </Route>
-                {/* authentication layout */}
-                <Route element={<AuthenticationLayout />}> 
-                    <Route path="/signup/*" element={<SignUpPage />}/>
-                    <Route path="/signin/*" element={<SignInPage />}/>
-                </Route>
-                {/* Protected Routes */}
-                <Route element={<ProtectedRoutes><MainLayout/></ProtectedRoutes>}>
-                
-                {/* Add all the protected routes */}
-                <Route element={<Generate />} path="/generate">
-                    <Route  index element={<Dashboard />}/>
-                    <Route path=":interviewId" element={<CreateEditPage />}/>
-                    <Route path="interview/:interviewId" element={<MockLoadPage />} />
-                    <Route
-              path="interview/:interviewId/start"
-              element={<MockInterviewPage />}
-            />
-            <Route path="feedback/:interviewId" element={<Feedback />} />
-                </Route>
-                </Route>
-            </Routes>
-         </Router>
-	);
-};
+  return (
+    <Routes>
+      <Route path="/change-password" element={<ChangePassword />} />
+      {user.role === 'system_admin' && (
+        <Route path="/dashboard" element={<AdminDashboard />} />
+      )}
+      {user.role === 'normal_user' && (
+        <Route path="/dashboard" element={<UserDashboard />} />
+      )}
+      {user.role === 'store_owner' && (
+        <Route path="/dashboard" element={<StoreOwnerDashboard />} />
+      )}
+      <Route path="*" element={<Navigate to="/dashboard" />} />
+    </Routes>
+  );
+}
 
 export default App;
